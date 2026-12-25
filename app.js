@@ -14,8 +14,8 @@ const day=()=>{const k=key();if(!S.days[k]){S.days[k]={ay:0,z:{},tas:0};for(cons
 const dark=matchMedia('(prefers-color-scheme:light)');
 const theme=()=>{const l=S.theme=='light'||(S.theme=='auto'&&dark.matches);document.documentElement.dataset.theme=l?'light':'dark';$('meta[name=theme-color]').content=l?'#fff3f1':'#2a1433'};dark.addEventListener('change',theme);theme();
 if(/[?&]easy/.test(location.search)&&S.easy===null){S.easy=true;S.fs=36}
-const less=matchMedia('(prefers-reduced-motion:reduce)'),calm=()=>S.calm||less.matches;
-const ez=()=>{document.documentElement.toggleAttribute('data-easy',!!S.easy);document.documentElement.toggleAttribute('data-calm',!!S.calm)};ez();
+const less=matchMedia('(prefers-reduced-motion:reduce)'),calm=()=>S.calm||slow||less.matches;let slow=false;
+const ez=()=>{document.documentElement.toggleAttribute('data-easy',!!S.easy);document.documentElement.toggleAttribute('data-calm',!!S.calm||slow)};ez();
 const setEasy=v=>{S.easy=v;S.fs=v?36:28;save();ez()};
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)};
 const buzz=x=>navigator.vibrate&&navigator.vibrate(x);
@@ -29,7 +29,9 @@ const thick=`<div class="w3">${[6,5,4,3,2,1].map(k=>`<svg class="wx" viewBox="30
 const emblem3=(id,anim)=>`<div class="m3">${thick}${emblem(id,anim)}</div></div>`;
 const moonOn=(root,stage,intro)=>{const h=$('.m3',root);if(h&&stage.show(h,G3.Moon(h,{stage,intro,calm})))h.classList.add('on')};
 $('#mark').innerHTML=emblem3('m',1);const sg=G3.Stage();moonOn($('#mark'),sg,true);$('#splash').insertAdjacentHTML('beforeend',petals(10));
-let asked=false;const closeSplash=()=>{if($('#splash').classList.contains('off'))return;$('#splash').classList.add('off');setTimeout(()=>sg.end(),900);if(S.easy===null&&!asked){asked=true;setTimeout(welcome,500)}};setTimeout(closeSplash,3000);$('#splash').onclick=closeSplash;
+let asked=false;const closeSplash=()=>{if($('#splash').classList.contains('off'))return;$('#splash').classList.add('off');setTimeout(()=>sg.end(),900);if(S.easy===null&&!asked){asked=true;setTimeout(welcome,500)}};// the opening waits for the first picture; then the phone's speed decides how much moves
+requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(closeSplash,3000)));setTimeout(closeSplash,9000);
+const gauge=()=>{if(calm()||document.hidden)return;let k=0,t=performance.now();const f=()=>{if(document.hidden||calm())return;k++;const d=performance.now()-t;if(d<2000)return requestAnimationFrame(f);if(k/d*1000<20){slow=true;ez();G3.stage().wake()}};requestAnimationFrame(f)};setTimeout(gauge,5000);$('#splash').onclick=closeSplash;
 // ---- home
 const part=()=>{const h=new Date().getHours();return h>=4&&h<12?'morning':h>=12&&h<16?'noon':h>=16&&h<20?'evening':'night'};
 const dome=(x,y,r,f)=>`<path fill="${f}" d="M${x-r} 400V${y}C${x-r*1.25} ${y-r*.75} ${x-r*.25} ${y-r*.95} ${x} ${y-r*1.55}C${x+r*.25} ${y-r*.95} ${x+r*1.25} ${y-r*.75} ${x+r} ${y}V400z"/>`,mi=(x,y,f,k=1)=>`<path fill="${f}" d="M${x-4*k} 400V${y+16*k}h${-2.5*k}v${-4*k}h${2.5*k}V${y}l${4*k} ${-15*k} ${4*k} ${15*k}v${12*k}h${2.5*k}v${4*k}h${-2.5*k}V400z"/>`;
